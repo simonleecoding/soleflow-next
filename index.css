@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/*
+ * Theme tokens — Tailwind v4 auto-generates utilities from these CSS variables.
+ * Only the values live here; utility classes (bg-primary, rounded-bento, etc.)
+ * are derived automatically.
+ */
+@theme {
+  --color-primary: #d68c76;
+  --color-secondary: #789c8a;
+  --color-accent: #eec278;
+
+  --color-rose-400: #fb7185;
+  --color-rose-500: #f43f5e;
+
+  --color-stone-50: #fafaf9;
+  --color-stone-100: #f5f5f4;
+  --color-stone-200: #e7e5e4;
+  --color-stone-300: #d6d3d1;
+  --color-stone-400: #a8a29e;
+  --color-stone-500: #78716c;
+
+  --color-paper: #faf9f6;
+  --color-surface: #fffefa;
+  --color-ink: #4a4a4a;
+  --color-subtle: #a8a29e;
+
+  --font-sans: Commissioner, "Noto Sans TC", system-ui, sans-serif;
+  --font-serif: Fraunces, "Noto Serif TC", serif;
+
+  --radius-bento: 2rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+
+  --shadow-soft: 0 8px 30px -4px rgba(74, 48, 36, 0.06);
+  --shadow-float: 0 20px 40px -4px rgba(74, 48, 36, 0.10);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fadeIn: fadeIn 240ms ease-out;
+
+  @keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+    100% { transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* --- Base layer: body typography, paper mesh, headings --- */
+
+body {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(at 12% 8%, rgba(214, 140, 118, 0.10), transparent 45%),
+    radial-gradient(at 88% 92%, rgba(120, 156, 138, 0.07), transparent 50%),
+    radial-gradient(at 78% 18%, rgba(238, 194, 120, 0.06), transparent 55%);
+  background-attachment: fixed;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, .serif-font {
+  font-family: var(--font-serif);
+  font-feature-settings: 'ss01';
+  letter-spacing: -0.01em;
+}
+
+/* --- Atmospheric layer --- */
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.24 0 0 0 1 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+.card-warm {
+  background:
+    radial-gradient(at 92% 12%, rgba(214, 140, 118, 0.06), transparent 55%),
+    radial-gradient(at 8% 92%, rgba(238, 194, 120, 0.05), transparent 60%),
+    #fffefa;
+}
+
+/* --- Evening mode (keyed from hooks/useDaypart) --- */
+
+html[data-daypart='evening'] body {
+  background-color: #f4ece1;
+  background-image:
+    radial-gradient(at 10% 8%, rgba(214, 140, 118, 0.16), transparent 50%),
+    radial-gradient(at 92% 94%, rgba(120, 108, 132, 0.12), transparent 55%),
+    radial-gradient(at 78% 16%, rgba(238, 194, 120, 0.14), transparent 55%);
+}
+
+html[data-daypart='evening'] body::before {
+  opacity: 0.055;
+}
+
+html[data-daypart='evening'] .card-warm {
+  background:
+    radial-gradient(at 92% 12%, rgba(214, 140, 118, 0.11), transparent 55%),
+    radial-gradient(at 8% 92%, rgba(238, 194, 120, 0.09), transparent 60%),
+    #fbf2e6;
+}
+
+/* --- Utilities --- */
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Respect the iOS home indicator on the mobile bottom nav. */
+@utility pb-safe-area {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
