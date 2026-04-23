@@ -1,6 +1,8 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { AppState, Client, Record, GoalCard, Tag, Project, TagCategory, UserProfile } from '../types';
-import { repository } from '@/lib/repository/local-storage';
+import { repository } from '@/lib/repository';
 import { generateRichSeedData } from '@/lib/domain/seeder';
 
 const COLORS = {
@@ -21,6 +23,7 @@ const defaultState: AppState = {
 
 interface StoreContextType extends AppState {
   addRecord: (record: Omit<Record, 'id' | 'createdAt'>) => Promise<void>;
+  updateRecord: (record: Record) => Promise<void>;
   deleteRecord: (id: string) => Promise<void>;
   addClient: (client: Omit<Client, 'id'>) => Promise<void>;
   updateClient: (client: Client) => Promise<void>;
@@ -101,6 +104,11 @@ export const StoreProvider: React.FC<StoreProviderProps> = ({ children, initialS
   const addRecord = useCallback(async (input: Omit<Record, 'id' | 'createdAt'>) => {
     const created = await repository.createRecord(input);
     setState(prev => ({ ...prev, records: [created, ...prev.records] }));
+  }, []);
+
+  const updateRecord = useCallback(async (record: Record) => {
+    await repository.updateRecord(record);
+    setState(prev => ({ ...prev, records: prev.records.map(r => r.id === record.id ? record : r) }));
   }, []);
 
   const deleteRecord = useCallback(async (id: string) => {
@@ -277,7 +285,7 @@ export const StoreProvider: React.FC<StoreProviderProps> = ({ children, initialS
         goalCards: activeGoals,
         projects: activeProjects,
         availableTags: activeTags,
-        addRecord, deleteRecord,
+        addRecord, updateRecord, deleteRecord,
         addClient, updateClient, deleteClient,
         addGoalCard, updateGoalCard, deleteGoalCard, setMainGoal, archiveGoal,
         addProject, updateProject, deleteProject,

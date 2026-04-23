@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/supabase/auth-helpers';
 import { projectFromRow, projectToInsert, projectToUpdate } from '@/lib/repository/mappers';
 import type { Project } from '@/types';
@@ -15,7 +14,6 @@ export const createProjectAction = async (
     .select()
     .single();
   if (error || !data) throw new Error(error?.message ?? 'createProject failed');
-  revalidatePath('/', 'layout');
   return projectFromRow(data);
 };
 
@@ -28,6 +26,5 @@ export const updateProjectAction = async (project: Project): Promise<Project> =>
     .select()
     .single();
   if (error || !data) throw new Error(error?.message ?? 'updateProject failed');
-  revalidatePath('/', 'layout');
   return projectFromRow(data);
 };

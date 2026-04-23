@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -67,7 +69,7 @@ interface ContentProps {
 }
 
 const ModalContent: React.FC<ContentProps> = ({ onClose, initialRecord, initialType }) => {
-  const { addRecord, deleteRecord, clients, projects, availableTags } = useStore();
+  const { addRecord, updateRecord, deleteRecord, clients, projects, availableTags } = useStore();
   const { showToast } = useToast();
 
   const [recordForm, setRecordForm] = useState<Partial<Record>>(
@@ -87,7 +89,7 @@ const ModalContent: React.FC<ContentProps> = ({ onClose, initialRecord, initialT
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const finalDuration = workHours * 60 + workMins;
-    if (recordForm.id) await deleteRecord(recordForm.id);
+    const wasEdit = !!recordForm.id;
 
     const finalCategory = deriveCategory(
       recordForm.type as RecordType,
@@ -95,22 +97,41 @@ const ModalContent: React.FC<ContentProps> = ({ onClose, initialRecord, initialT
       recordForm.category,
     );
 
-    const wasEdit = !!recordForm.id;
-    await addRecord({
-      ...recordForm,
-      duration: recordForm.type === 'WORKTIME' ? finalDuration : 0,
-      category: finalCategory,
-    } as Omit<Record, 'id' | 'createdAt'>);
-    showToast(wasEdit ? '已更新' : '已記下');
-    onClose();
+    try {
+      if (wasEdit) {
+        await updateRecord({
+          ...(recordForm as Record),
+          duration: recordForm.type === 'WORKTIME' ? finalDuration : 0,
+          category: finalCategory,
+        });
+      } else {
+        await addRecord({
+          ...recordForm,
+          duration: recordForm.type === 'WORKTIME' ? finalDuration : 0,
+          category: finalCategory,
+        } as Omit<Record, 'id' | 'createdAt'>);
+      }
+      showToast(wasEdit ? '已更新' : '已記下');
+      onClose();
+    } catch (err) {
+      console.error('[RecordModal] save failed', err);
+      const message = err instanceof Error ? err.message : '儲存失敗';
+      showToast(message, 'info');
+    }
   };
 
   const handleDelete = async () => {
     if (!recordForm.id) return;
     if (!window.confirm('移除這筆記錄？')) return;
-    await deleteRecord(recordForm.id);
-    showToast('已收起', 'info');
-    onClose();
+    try {
+      await deleteRecord(recordForm.id);
+      showToast('已收起', 'info');
+      onClose();
+    } catch (err) {
+      console.error('[RecordModal] delete failed', err);
+      const message = err instanceof Error ? err.message : '刪除失敗';
+      showToast(message, 'info');
+    }
   };
 
   return (
