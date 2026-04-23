@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { AppState, Client, Record, GoalCard, Tag, Project, TagCategory, UserProfile } from '../types';
-import { repository } from '../services/storage';
-import { generateRichSeedData } from '../services/seeder';
+import { repository } from '@/lib/repository/local-storage';
+import { generateRichSeedData } from '@/lib/domain/seeder';
 
 const COLORS = {
     GAIN: '#789c8a',
@@ -43,8 +43,8 @@ interface StoreContextType extends AppState {
 
   exportData: () => void;
   importData: (jsonData: string) => boolean;
-  resetData: () => void;
-  loadDemoData: () => void;
+  resetData: () => Promise<void>;
+  loadDemoData: () => Promise<void>;
   getTagColor: (tagName: string) => string;
 }
 
@@ -58,10 +58,17 @@ export const useStore = () => {
   return context;
 };
 
-export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, setState] = useState<AppState>(defaultState);
+interface StoreProviderProps {
+  children: React.ReactNode;
+  initialState?: AppState | null;
+}
+
+export const StoreProvider: React.FC<StoreProviderProps> = ({ children, initialState }) => {
+  const [state, setState] = useState<AppState>(initialState ?? defaultState);
+  const hasInitial = initialState != null;
 
   useEffect(() => {
+    if (hasInitial) return;
     const init = async () => {
         const parsed = await repository.loadData();
         if (parsed) {
@@ -69,11 +76,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         } else {
             const seed = generateRichSeedData();
             setState(seed);
-            await repository.saveData(seed);
+            try {
+              await repository.saveData(seed);
+            } catch {
+              // SupabaseRepository doesn't support bulk saveData; seed stays in memory only.
+            }
         }
     };
     init();
-  }, []);
+  }, [hasInitial]);
 
   const activeRecords = useMemo(() => state.records.filter(r => !r.isDeleted), [state.records]);
   const activeClients = useMemo(() => state.clients.filter(c => !c.isDeleted), [state.clients]);
@@ -247,16 +258,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, []);
 
-  const resetData = useCallback(() => {
-      repository.clearData();
+  const resetData = useCallback(async () => {
+      await repository.clearAllUserData();
       setState({ ...defaultState });
       window.location.reload();
   }, []);
 
-  const loadDemoData = useCallback(() => {
-      const seed = generateRichSeedData();
+  const loadDemoData = useCallback(async () => {
+      const seed = await repository.seedDemoData();
       setState(seed);
-      repository.saveData(seed);
   }, []);
 
   return (

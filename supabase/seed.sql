@@ -1,0 +1,4 @@
+-- Local-dev seed data.
+-- Per-user defaults (profile + 4 starter tags) are created by the
+-- `handle_new_user` trigger in 0001_init.sql, so nothing is needed here yet.
+-- Add demo fixtures for a local test user below if desired.

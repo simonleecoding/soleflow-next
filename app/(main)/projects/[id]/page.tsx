@@ -1,0 +1,10 @@
+import { ProjectsPage } from '@/features/projects/components/ProjectsPage';
+
+interface ProjectDetailPageProps {
+  params: Promise<{ id: string }>;
+}
+
+export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
+  const { id } = await params;
+  return <ProjectsPage initialProjectId={id} />;
+}
