@@ -17,6 +17,21 @@ export const updateSession = async (request: NextRequest) => {
     return NextResponse.next({ request });
   }
 
+  const pathname = request.nextUrl.pathname;
+
+  // Fast path: no Supabase auth cookie at all → we know the user is anonymous.
+  // Skip the getUser() HTTPS round-trip (100–500ms) and redirect straight to /login.
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some(c => c.name.startsWith('sb-') && c.name.endsWith('-auth-token'));
+  if (!hasAuthCookie) {
+    if (isPublicPath(pathname)) return NextResponse.next({ request });
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    url.searchParams.set('next', pathname + request.nextUrl.search);
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(
@@ -43,10 +58,10 @@ export const updateSession = async (request: NextRequest) => {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && !isPublicPath(request.nextUrl.pathname)) {
+  if (!user && !isPublicPath(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    url.searchParams.set('next', request.nextUrl.pathname + request.nextUrl.search);
+    url.searchParams.set('next', pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
 

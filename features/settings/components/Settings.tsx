@@ -4,11 +4,13 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useStore } from '@/hooks/useStore';
 import { Share2, Upload, Trash2, Settings as SettingsIcon, Tag, Plus, X as XIconComponent, Database, User, Camera, LogOut } from 'lucide-react';
 import { LegacyImport } from './LegacyImport';
+import { useToast } from '@/hooks/useToast';
 import { TagCategory } from '@/types';
 import { BentoTab } from '@/components/ui/BentoTab';
 
 export const Settings: React.FC = () => {
   const { availableTags, addTag, deleteTag, exportData, importData, resetData, loadDemoData, userProfile, updateUserProfile } = useStore();
+  const { showToast } = useToast();
   
   // Tag State
   const [newTag, setNewTag] = useState('');
@@ -76,16 +78,24 @@ export const Settings: React.FC = () => {
     }
   };
 
-  const handleReset = () => {
-      if(window.confirm("【警告】這將會清除本機「所有」資料，且無法復原。\n\n如果您只是想體驗，請不要點擊確認。\n您確定要重置為空白狀態嗎？")) {
-          resetData();
+  const handleReset = async () => {
+      if(!window.confirm("【警告】這將會清除「所有」資料，且無法復原。\n\n如果您只是想體驗，請不要點擊確認。\n您確定要重置為空白狀態嗎？")) return;
+      try {
+          await resetData();
+      } catch (err) {
+          console.error('[Settings] reset failed', err);
+          showToast(err instanceof Error ? err.message : '重置失敗', 'info');
       }
   };
 
-  const handleLoadDemo = () => {
-      if(window.confirm("這將會載入一組豐富的範例資料（客戶、記錄、目標），讓您體驗系統。\n\n注意：這會覆蓋目前的資料（若有）。確定嗎？")) {
-          loadDemoData();
-          alert("範例資料已載入！請至「概況」查看。");
+  const handleLoadDemo = async () => {
+      if(!window.confirm("這將會載入一組豐富的範例資料（客戶、記錄、目標），讓您體驗系統。\n\n注意：這會覆蓋目前的資料（若有）。確定嗎？")) return;
+      try {
+          await loadDemoData();
+          showToast('範例資料已載入，來看看吧');
+      } catch (err) {
+          console.error('[Settings] loadDemo failed', err);
+          showToast(err instanceof Error ? err.message : '載入失敗', 'info');
       }
   };
 

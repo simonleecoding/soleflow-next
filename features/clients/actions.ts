@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/supabase/auth-helpers';
 import { clientFromRow, clientToInsert, clientToUpdate } from '@/lib/repository/mappers';
 import type { Client } from '@/types';
@@ -13,7 +12,6 @@ export const createClientAction = async (input: Omit<Client, 'id'>): Promise<Cli
     .select()
     .single();
   if (error || !data) throw new Error(error?.message ?? 'createClient failed');
-  revalidatePath('/', 'layout');
   return clientFromRow(data);
 };
 
@@ -26,6 +24,5 @@ export const updateClientAction = async (client: Client): Promise<Client> => {
     .select()
     .single();
   if (error || !data) throw new Error(error?.message ?? 'updateClient failed');
-  revalidatePath('/', 'layout');
   return clientFromRow(data);
 };

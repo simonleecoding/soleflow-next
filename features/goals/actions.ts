@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/supabase/auth-helpers';
 import { goalFromRow, goalToInsert, goalToUpdate } from '@/lib/repository/mappers';
 import type { GoalCard } from '@/types';
@@ -15,7 +14,6 @@ export const createGoalAction = async (
     .select()
     .single();
   if (error || !data) throw new Error(error?.message ?? 'createGoal failed');
-  revalidatePath('/', 'layout');
   return goalFromRow(data);
 };
 
@@ -28,6 +26,5 @@ export const updateGoalAction = async (goal: GoalCard): Promise<GoalCard> => {
     .select()
     .single();
   if (error || !data) throw new Error(error?.message ?? 'updateGoal failed');
-  revalidatePath('/', 'layout');
   return goalFromRow(data);
 };

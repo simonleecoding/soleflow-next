@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/supabase/auth-helpers';
 import { generateRichSeedData } from '@/lib/domain/seeder';
 import { loadAppStateServer } from '@/lib/repository/server-fetch';
@@ -29,7 +28,6 @@ const wipeUserData = async (supabase: AuthedSupabase, userId: string) => {
 export const clearAllDataAction = async (): Promise<void> => {
   const { supabase, userId } = await requireUser();
   await wipeUserData(supabase, userId);
-  revalidatePath('/', 'layout');
 };
 
 const insertUserState = async (
@@ -119,7 +117,6 @@ export const loadDemoDataAction = async (): Promise<AppState> => {
   await wipeUserData(supabase, userId);
   await insertUserState(supabase, userId, generateRichSeedData());
 
-  revalidatePath('/', 'layout');
 
   const fresh = await loadAppStateServer();
   if (!fresh) throw new Error('loadDemoData: failed to reload state after seeding');
@@ -139,7 +136,6 @@ export const importLegacyStateAction = async (state: AppState): Promise<AppState
     if (error) throw new Error(`import profile: ${error.message}`);
   }
 
-  revalidatePath('/', 'layout');
 
   const fresh = await loadAppStateServer();
   if (!fresh) throw new Error('import: failed to reload state');

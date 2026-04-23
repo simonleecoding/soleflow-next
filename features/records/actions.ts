@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/supabase/auth-helpers';
 import { recordFromRow, recordToInsert, recordToUpdate } from '@/lib/repository/mappers';
 import type { Record } from '@/types';
@@ -15,7 +14,6 @@ export const createRecordAction = async (
     .select()
     .single();
   if (error || !data) throw new Error(error?.message ?? 'createRecord failed');
-  revalidatePath('/', 'layout');
   return recordFromRow(data);
 };
 
@@ -26,5 +24,4 @@ export const updateRecordAction = async (record: Record): Promise<void> => {
     .update(recordToUpdate(record))
     .eq('id', record.id);
   if (error) throw new Error(error.message);
-  revalidatePath('/', 'layout');
 };
