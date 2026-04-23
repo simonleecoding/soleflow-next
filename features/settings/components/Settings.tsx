@@ -66,9 +66,9 @@ export const Settings: React.FC = () => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         const text = ev.target?.result as string;
-        if (importData(text)) {
+        if (await importData(text)) {
           alert('資料還原成功！');
         } else {
           alert('無效的備份檔案。');

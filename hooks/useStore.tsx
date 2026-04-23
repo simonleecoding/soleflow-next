@@ -45,7 +45,7 @@ interface StoreContextType extends AppState {
   updateUserProfile: (profile: Partial<UserProfile>) => Promise<void>;
 
   exportData: () => void;
-  importData: (jsonData: string) => boolean;
+  importData: (jsonData: string) => Promise<boolean>;
   resetData: () => Promise<void>;
   loadDemoData: () => Promise<void>;
   getTagColor: (tagName: string) => string;
@@ -252,18 +252,23 @@ export const StoreProvider: React.FC<StoreProviderProps> = ({ children, initialS
     downloadAnchorNode.remove();
   }, [state]);
 
-  const importData = useCallback((jsonData: string) => {
+  const importData = useCallback(async (jsonData: string): Promise<boolean> => {
+    let parsed: AppState;
     try {
-      const parsed = JSON.parse(jsonData);
-      if (parsed.records) {
-        setState({ ...defaultState, ...parsed });
-        repository.saveData(parsed);
-        return true;
-      }
-      return false;
-    } catch (e) {
+      parsed = JSON.parse(jsonData);
+    } catch {
       return false;
     }
+    if (!parsed || !Array.isArray((parsed as AppState).records)) return false;
+    try {
+      // Persist first so we only mutate UI state after the backend accepts it.
+      // SupabaseRepository throws here — callers should use importLegacyStateAction for Supabase.
+      await repository.saveData({ ...defaultState, ...parsed });
+    } catch {
+      return false;
+    }
+    setState({ ...defaultState, ...parsed });
+    return true;
   }, []);
 
   const resetData = useCallback(async () => {
