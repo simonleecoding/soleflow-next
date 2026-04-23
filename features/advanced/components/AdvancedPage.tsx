@@ -2,8 +2,9 @@
 
 import React, { useMemo, useState } from 'react';
 import { useStore } from '@/hooks/useStore';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, BarChart, Bar, CartesianGrid } from 'recharts';
 import { Search, Calendar, Filter, Download, ArrowUpRight, ArrowDownRight, TrendingUp } from 'lucide-react';
+import { ChartReady } from '@/components/ui/ChartReady';
 
 export const AdvancedPage: React.FC = () => {
   const { records } = useStore();
@@ -129,8 +130,9 @@ export const AdvancedPage: React.FC = () => {
           <div className="lg:col-span-2 bg-white p-6 rounded-bento border border-stone-50 shadow-sm min-h-[300px] flex flex-col">
               <h3 className="font-bold text-ink mb-6 text-sm flex items-center gap-2"><TrendingUp size={16} className="text-primary"/> 收支趨勢走勢</h3>
               <div className="flex-1 w-full min-h-[250px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={trendData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <ChartReady>
+                  {({ width, height }) => (
+                    <AreaChart width={width} height={height} data={trendData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                           <defs>
                               <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
                                   <stop offset="5%" stopColor="#789c8a" stopOpacity={0.3}/>
@@ -148,7 +150,8 @@ export const AdvancedPage: React.FC = () => {
                           <Area type="monotone" dataKey="income" stroke="#789c8a" fillOpacity={1} fill="url(#colorIncome)" strokeWidth={2} name="收入" />
                           <Area type="monotone" dataKey="expense" stroke="#f43f5e" fillOpacity={1} fill="url(#colorExpense)" strokeWidth={2} name="支出" />
                       </AreaChart>
-                  </ResponsiveContainer>
+                  )}
+                </ChartReady>
               </div>
           </div>
 
@@ -156,14 +159,16 @@ export const AdvancedPage: React.FC = () => {
           <div className="bg-white p-6 rounded-bento border border-stone-50 shadow-sm min-h-[300px] flex flex-col">
               <h3 className="font-bold text-ink mb-6 text-sm">熱門分類排行</h3>
               <div className="flex-1 w-full min-h-[250px]">
-                   <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={categoryData} layout="vertical" margin={{ top: 0, right: 30, left: 0, bottom: 0 }}>
+                <ChartReady>
+                  {({ width, height }) => (
+                    <BarChart width={width} height={height} data={categoryData} layout="vertical" margin={{ top: 0, right: 30, left: 0, bottom: 0 }}>
                             <XAxis type="number" hide />
                             <YAxis dataKey="name" type="category" width={70} tick={{fontSize: 11, fill: '#4a4a4a', fontWeight: 'bold'}} axisLine={false} tickLine={false} />
                             <Tooltip cursor={{fill: '#faf9f6'}} contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)'}} />
                             <Bar dataKey="value" fill="#d68c76" radius={[0, 4, 4, 0]} barSize={20} />
                         </BarChart>
-                   </ResponsiveContainer>
+                  )}
+                </ChartReady>
               </div>
           </div>
       </div>

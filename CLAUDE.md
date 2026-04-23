@@ -43,7 +43,7 @@ lib/
   supabase/                       # browser/server/middleware clients + generated types
   repository/                     # IDataRepository + LocalStorage + Supabase impls + mappers
   domain/                         # pure helpers (record-helpers, seeder)
-middleware.ts                     # refreshes Supabase session, gates (main) routes
+proxy.ts                          # refreshes Supabase session, gates (main) routes (Next 16 deprecated `middleware.ts` in favor of `proxy.ts`)
 supabase/
   migrations/0001_init.sql        # schema, RLS, signup trigger, goal-cap trigger
   config.toml seed.sql
@@ -80,7 +80,7 @@ Pages are regular Next.js App Router routes under `app/(main)/`; `usePathname()`
 
 ### Auth
 
-Magic-link email + Google OAuth via Supabase. `middleware.ts` → `lib/supabase/middleware.ts#updateSession` refreshes the session on every request and redirects anonymous users from `(main)/*` to `/login`. Callback at `/auth/callback` exchanges the OAuth / OTP code for a session. Sign-out POSTs to `/auth/signout`.
+Magic-link email + Google OAuth via Supabase. `proxy.ts` → `lib/supabase/middleware.ts#updateSession` refreshes the session on every request and redirects anonymous users from `(main)/*` to `/login`. Callback at `/auth/callback` exchanges the OAuth / OTP code for a session. Sign-out POSTs to `/auth/signout`. (Next 16 deprecates the root-level `middleware.ts` convention: the file is now `proxy.ts` and the exported function is `proxy`. The `lib/supabase/middleware.ts` helper keeps its historical name — only the Next-convention file at the repo root changes.)
 
 The three-file pattern is canonical:
 - `lib/supabase/browser.ts` — `createBrowserClient` for client components
@@ -129,7 +129,7 @@ When changing the schema: add a new migration under `supabase/migrations/`, don'
 
 ### TypeScript
 
-- `jsx: preserve` (Next owns the transform), `noEmit: true`, `strict: false` inherited from the Vite setup.
+- `jsx: react-jsx` (set by Next 16's build-time tsconfig reconciliation — Next owns the transform), `noEmit: true`, `strict: false` inherited from the Vite setup. Don't revert to `preserve`; Next 16's type check will rewrite it back.
 - Path alias `@/*` → project root. Prefer it over long relative chains; every cross-directory import in `features/**`, `app/**`, `lib/**` should use `@/`.
 - `types.ts` is the single source of truth for domain types (`Record`, `Client`, `Project`, `GoalCard`, `Tag`, `AppState`). Note the local `Record` type shadows the TS built-in `Record<K,V>` utility — import it explicitly, and don't use `Record<K,V>` in files where the domain type is in scope.
 - `lib/supabase/database.types.ts` mirrors the DB schema. Regenerate with `pnpm db:types` after migrations; don't hand-edit after the first project link.

@@ -1,28 +1,38 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/hooks/useStore';
 import { useRecordModal } from '@/hooks/useRecordModal';
-import {
-  Tooltip as RechartsTooltip, ResponsiveContainer, Cell, PieChart, Pie
-} from 'recharts';
+import { useDaypart } from '@/hooks/useDaypart';
+import { Tooltip as RechartsTooltip, Cell, PieChart, Pie } from 'recharts';
 import { Target, Minimize2, Maximize2, Crown, Award, Zap, Sprout, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDateZhTW } from '@/lib/domain/date';
+import { ChartReady } from '@/components/ui/ChartReady';
+
+const GREETING_COPY = {
+  morning: { lead: '早安', sub: '一日之計在於晨，為今天設定一個小目標吧。' },
+  afternoon: { lead: '午安', sub: '稍微休息一下，喝杯咖啡再繼續衝刺。' },
+  evening: { lead: '晚安', sub: '別忘了記錄今天的成果，讓心靈沉澱下來。' },
+} as const;
 
 export const Dashboard: React.FC = () => {
   const router = useRouter();
   const { openAdd } = useRecordModal();
   const { records, goalCards, projects, getTagColor, userProfile } = useStore();
   const [expandedCard, setExpandedCard] = useState<'NONE' | 'MONTH_NET'>('NONE');
-  
-  const currentMonth = new Date().toISOString().slice(0, 7);
-  const hour = new Date().getHours();
-  // Use userProfile.name for greeting
-  const greeting = hour < 12 ? `早安，${userProfile.name}` : hour < 18 ? `午安，${userProfile.name}` : `晚安，${userProfile.name}`;
-  const subGreeting = hour < 12 ? '一日之計在於晨，為今天設定一個小目標吧。' : hour < 18 ? '稍微休息一下，喝杯咖啡再繼續衝刺。' : '別忘了記錄今天的成果，讓心靈沉澱下來。';
-  const dateStr = formatDateZhTW(new Date());
+  const daypart = useDaypart();
+
+  // Date-dependent strings are computed on the client only, to avoid SSR/client
+  // divergence when the server's clock/timezone differs from the user's.
+  const [clientNow, setClientNow] = useState<Date | null>(null);
+  useEffect(() => { setClientNow(new Date()); }, []);
+  const currentMonth = (clientNow ?? new Date()).toISOString().slice(0, 7);
+  const dateStr = clientNow ? formatDateZhTW(clientNow) : '';
+
+  const { lead, sub: subGreeting } = GREETING_COPY[daypart];
+  const greeting = `${lead}，${userProfile.name}`;
 
   // 1. The MAIN Goal
   const mainGoal = useMemo(() => {
@@ -99,7 +109,6 @@ export const Dashboard: React.FC = () => {
 
       {/* 1. Hero: Main Goal */}
       <motion.div
-        layout
         onClick={() => router.push('/goals')}
         className="relative card-warm p-8 rounded-bento shadow-soft border border-primary/10 overflow-hidden cursor-pointer hover:shadow-lg hover:border-primary/25 transition-all group"
       >
@@ -169,7 +178,7 @@ export const Dashboard: React.FC = () => {
             onClick={() => toggleExpand('MONTH_NET')}
             className={`bg-white rounded-bento shadow-soft border border-stone-100 overflow-hidden cursor-pointer relative group hover:border-secondary/30 transition-colors ${expandedCard === 'MONTH_NET' ? 'h-[280px]' : 'h-[200px]'}`}
         >
-            <motion.div layout className="p-6 h-full flex flex-col relative z-10">
+            <motion.div className="p-6 h-full flex flex-col relative z-10">
                 <div className="flex justify-between items-start mb-2 shrink-0">
                      <p className="text-stone-400 text-xs font-bold uppercase tracking-widest flex items-center gap-2">
                         <Sprout size={14} className="text-secondary" /> 本月結餘
@@ -181,7 +190,7 @@ export const Dashboard: React.FC = () => {
                 
                 <div className="flex flex-row items-center h-full">
                     {/* Left: Numbers */}
-                    <motion.div layout className={`flex-1 transition-all duration-500 ${expandedCard === 'MONTH_NET' ? 'w-1/3 border-r border-stone-50 pr-6' : 'w-full'}`}>
+                    <motion.div className={`flex-1 transition-all duration-500 ${expandedCard === 'MONTH_NET' ? 'w-1/3 border-r border-stone-50 pr-6' : 'w-full'}`}>
                         <p className="font-bold text-ink serif-font text-4xl mb-4">
                             <span className="text-2xl text-stone-300 mr-2 font-sans font-light">$</span>
                             {monthStats.net.toLocaleString()}
@@ -209,8 +218,9 @@ export const Dashboard: React.FC = () => {
                             className="flex-[2] h-full relative flex items-center justify-center pl-6"
                         >
                              <div className="w-full h-full relative">
-                                 <ResponsiveContainer width="100%" height="100%">
-                                    <PieChart>
+                                <ChartReady>
+                                  {({ width, height }) => (
+                                    <PieChart width={width} height={height}>
                                         <Pie
                                             data={monthStats.pieData}
                                             innerRadius={50}
@@ -224,7 +234,8 @@ export const Dashboard: React.FC = () => {
                                         </Pie>
                                         <RechartsTooltip formatter={(value: number) => `$${value.toLocaleString()}`} contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)'}} />
                                     </PieChart>
-                                </ResponsiveContainer>
+                                  )}
+                                </ChartReady>
                              </div>
                             
                             <button 
@@ -243,7 +254,7 @@ export const Dashboard: React.FC = () => {
 
       {/* 3. Top Projects (Static) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <motion.div layout className="bg-white p-6 rounded-bento border border-stone-100 shadow-soft flex flex-col h-full">
+          <motion.div className="bg-white p-6 rounded-bento border border-stone-100 shadow-soft flex flex-col h-full">
               <div className="flex justify-between items-center mb-6 border-b border-stone-50 pb-4">
                   <h3 className="text-sm font-bold text-ink uppercase tracking-widest flex items-center gap-2">
                       <Crown size={14} className="text-accent" /> 本月營收主力專案
@@ -284,7 +295,7 @@ export const Dashboard: React.FC = () => {
               </div>
           </motion.div>
           
-          <motion.div layout className="bg-ink p-8 rounded-bento shadow-lg flex flex-col justify-between text-white relative overflow-hidden min-h-[240px]">
+          <motion.div className="bg-ink p-8 rounded-bento shadow-lg flex flex-col justify-between text-white relative overflow-hidden min-h-[240px]">
               <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-white/5 rounded-full" />
               <div className="relative z-10">
                   <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-2">快速紀錄</p>
