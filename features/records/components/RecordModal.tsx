@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { type FC, type FormEvent, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Briefcase, Calendar, ChevronDown, Coffee, Frown, Heart, Leaf, Lightbulb, Moon,
@@ -49,7 +49,7 @@ export interface RecordModalProps {
   initialType?: RecordType;
 }
 
-export const RecordModal: React.FC<RecordModalProps> = ({ isOpen, onClose, initialRecord, initialType = 'INCOME' }) => {
+export const RecordModal: FC<RecordModalProps> = ({ isOpen, onClose, initialRecord, initialType = 'INCOME' }) => {
   return (
     <AnimatePresence>
       {isOpen && (
@@ -69,7 +69,7 @@ interface ContentProps {
   initialType: RecordType;
 }
 
-const ModalContent: React.FC<ContentProps> = ({ onClose, initialRecord, initialType }) => {
+const ModalContent: FC<ContentProps> = ({ onClose, initialRecord, initialType }) => {
   const { addRecord, updateRecord, deleteRecord, clients, projects, availableTags } = useStore();
   const { showToast } = useToast();
   const confirm = useConfirm();
@@ -88,7 +88,7 @@ const ModalContent: React.FC<ContentProps> = ({ onClose, initialRecord, initialT
   const currentTags = availableTags.filter(t => t.category === recordForm.type);
   const activeProjects = projects.filter(p => p.status === 'ACTIVE' || p.status === 'PLANNING');
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     const finalDuration = workHours * 60 + workMins;
     const wasEdit = !!recordForm.id;

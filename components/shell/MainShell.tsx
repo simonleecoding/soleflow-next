@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { type FC, type ReactNode, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -42,7 +42,7 @@ const getPageTitle = (pathname: string) => {
   return 'SoleFlow';
 };
 
-const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const Shell: FC<{ children: ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   const { openAdd, state: modalState, close: closeModal } = useRecordModal();
   const [scrolled, setScrolled] = useState(false);
@@ -166,11 +166,11 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 interface MainShellProps {
-  children: React.ReactNode;
+  children: ReactNode;
   initialState: AppState | null;
 }
 
-export const MainShell: React.FC<MainShellProps> = ({ children, initialState }) => (
+export const MainShell: FC<MainShellProps> = ({ children, initialState }) => (
   <StoreProvider initialState={initialState}>
     <ToastProvider>
       <ConfirmProvider>

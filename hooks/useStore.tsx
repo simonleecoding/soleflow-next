@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { type FC, type ReactNode, createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { AppState, Client, Record, GoalCard, Tag, Project, TagCategory, UserProfile } from '../types';
 import { repository } from '@/lib/repository';
 import { generateRichSeedData } from '@/lib/domain/seeder';
@@ -62,11 +62,11 @@ export const useStore = () => {
 };
 
 interface StoreProviderProps {
-  children: React.ReactNode;
+  children: ReactNode;
   initialState?: AppState | null;
 }
 
-export const StoreProvider: React.FC<StoreProviderProps> = ({ children, initialState }) => {
+export const StoreProvider: FC<StoreProviderProps> = ({ children, initialState }) => {
   const [state, setState] = useState<AppState>(initialState ?? defaultState);
   const hasInitial = initialState != null;
 

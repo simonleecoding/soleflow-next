@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useEffect } from 'react';
+import { type FC, type MouseEvent, useMemo, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useStore } from '@/hooks/useStore';
 import { useRecordModal } from '@/hooks/useRecordModal';
@@ -12,7 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 const isRecordType = (value: string | null): value is RecordType =>
   value === 'INCOME' || value === 'EXPENSE' || value === 'WORKTIME' || value === 'JOURNAL';
 
-export const RecordTimeline: React.FC = () => {
+export const RecordTimeline: FC = () => {
   const { records, clients } = useStore();
   const { openEdit } = useRecordModal();
   const searchParams = useSearchParams();
@@ -82,7 +82,7 @@ export const RecordTimeline: React.FC = () => {
       }
   };
 
-  const handleTagClick = (e: React.MouseEvent, tag: string) => {
+  const handleTagClick = (e: MouseEvent, tag: string) => {
       e.stopPropagation();
       setSearchTerm(`#${tag}`);
   };

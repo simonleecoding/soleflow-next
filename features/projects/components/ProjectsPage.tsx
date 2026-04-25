@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useEffect } from 'react';
+import { type FC, type FormEvent, type MouseEvent, useMemo, useState, useEffect } from 'react';
 import { useStore } from '@/hooks/useStore';
 import { useConfirm } from '@/hooks/useConfirm';
 import { TrendingUp, Sparkles, Sprout, Plus, Calendar, ArrowRight, X, Trash2, Edit2, Archive, CheckCircle2, User, Briefcase } from 'lucide-react';
@@ -13,7 +13,7 @@ interface ProjectsPageProps {
   initialProjectId?: string; // New Prop for navigation
 }
 
-export const ProjectsPage: React.FC<ProjectsPageProps> = ({ initialProjectId }) => {
+export const ProjectsPage: FC<ProjectsPageProps> = ({ initialProjectId }) => {
   const { records, projects, clients, addProject, updateProject, deleteProject } = useStore();
   const confirm = useConfirm();
   const [activeTab, setActiveTab] = useState<'ACTIVE' | 'ARCHIVED'>('ACTIVE');
@@ -56,7 +56,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ initialProjectId }) 
       return { totalIncome };
   }, [projects, records]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
       e.preventDefault();
       if (!editingProject.name) return;
       const payload = {
@@ -73,7 +73,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ initialProjectId }) 
       setEditingProject({});
   };
 
-  const handleDelete = async (id: string, e?: React.MouseEvent) => {
+  const handleDelete = async (id: string, e?: MouseEvent) => {
       if(e) e.stopPropagation();
       const project = projects.find(p => p.id === id);
       const ok = await confirm({
@@ -88,7 +88,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ initialProjectId }) 
       }
   };
 
-  const openEdit = (p: Project, e: React.MouseEvent) => {
+  const openEdit = (p: Project, e: MouseEvent) => {
       e.stopPropagation();
       setEditingProject(p);
       setIsFormOpen(true);

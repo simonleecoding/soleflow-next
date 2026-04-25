@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import { type FC, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/hooks/useStore';
 import { useRecordModal } from '@/hooks/useRecordModal';
@@ -17,7 +17,7 @@ const GREETING_COPY = {
   evening: { lead: '晚安', sub: '別忘了記錄今天的成果，讓心靈沉澱下來。' },
 } as const;
 
-export const Dashboard: React.FC = () => {
+export const Dashboard: FC = () => {
   const router = useRouter();
   const { openAdd } = useRecordModal();
   const { records, goalCards, projects, getTagColor, userProfile } = useStore();

@@ -1,4 +1,4 @@
-import React from 'react';
+import { type FC } from 'react';
 import { LucideIcon, Sparkles } from 'lucide-react';
 
 interface EmptyStateProps {
@@ -12,7 +12,7 @@ interface EmptyStateProps {
     compact?: boolean;
 }
 
-export const EmptyState: React.FC<EmptyStateProps> = ({
+export const EmptyState: FC<EmptyStateProps> = ({
     icon: Icon,
     title,
     description,

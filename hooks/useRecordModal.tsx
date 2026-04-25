@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { type FC, type ReactNode, createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { Record, RecordType } from '@/types';
 
 interface RecordModalState {
@@ -24,7 +24,7 @@ export const useRecordModal = (): RecordModalContextValue => {
   return ctx;
 };
 
-export const RecordModalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const RecordModalProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [state, setState] = useState<RecordModalState>({ open: false, record: null, type: 'INCOME' });
 
   const openAdd = useCallback((type: RecordType = 'INCOME') => {
