@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { useStore } from '@/hooks/useStore';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, BarChart, Bar, CartesianGrid } from 'recharts';
 import { Search, Calendar, Filter, Download, ArrowUpRight, ArrowDownRight, TrendingUp } from 'lucide-react';
 import { ChartReady } from '@/components/ui/ChartReady';
 
-export const AdvancedPage: React.FC = () => {
+export const AdvancedPage: FC = () => {
   const { records } = useStore();
   
   // State

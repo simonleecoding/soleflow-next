@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import { type FC, type ReactNode, useEffect, useRef, useState } from 'react';
 
 interface ChartSize {
   width: number;
@@ -9,7 +9,7 @@ interface ChartSize {
 
 interface ChartReadyProps {
   /** Receives measured px dimensions; pass them to `<PieChart width={w} height={h}>` etc. */
-  children: (size: ChartSize) => React.ReactNode;
+  children: (size: ChartSize) => ReactNode;
   className?: string;
 }
 
@@ -19,7 +19,7 @@ interface ChartReadyProps {
  * px dimensions, then feed them as explicit `width`/`height` props. Pass charts via a
  * render prop: `<ChartReady>{({ width, height }) => <PieChart width={width} height={height}>…</PieChart>}</ChartReady>`.
  */
-export const ChartReady: React.FC<ChartReadyProps> = ({ children, className = 'w-full h-full' }) => {
+export const ChartReady: FC<ChartReadyProps> = ({ children, className = 'w-full h-full' }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<ChartSize | null>(null);
 

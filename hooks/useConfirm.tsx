@@ -1,11 +1,11 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { type FC, type ReactNode, createContext, useCallback, useContext, useRef, useState } from 'react';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 
 interface ConfirmOptions {
   title: string;
-  body?: React.ReactNode;
+  body?: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   danger?: boolean;
@@ -35,7 +35,7 @@ interface State {
 
 const closedState: State = { open: false, options: { title: '' } };
 
-export const ConfirmProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const ConfirmProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [state, setState] = useState<State>(closedState);
   const resolverRef = useRef<((value: boolean) => void) | null>(null);
 

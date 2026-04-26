@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { type FC, type FormEvent, type MouseEvent, useState, useMemo } from 'react';
 import { useStore } from '@/hooks/useStore';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useToast } from '@/hooks/useToast';
@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { BentoTab } from '@/components/ui/BentoTab';
 import { EmptyState } from '@/components/ui/EmptyState';
 
-export const GoalSection: React.FC = () => {
+export const GoalSection: FC = () => {
   // SOLID: Dependency Injection via useStore. 
   // The component doesn't know about storage implementation, only the interface exposed by the store.
   const { goalCards, records, addGoalCard, updateGoalCard, deleteGoalCard, setMainGoal, archiveGoal, availableTags } = useStore();
@@ -124,7 +124,7 @@ export const GoalSection: React.FC = () => {
       setIsModalOpen(true);
   };
 
-  const openEditModal = (goal: GoalCard, e?: React.MouseEvent) => {
+  const openEditModal = (goal: GoalCard, e?: MouseEvent) => {
       e?.stopPropagation();
       setEditingGoalId(goal.id);
       setForm({
@@ -140,7 +140,7 @@ export const GoalSection: React.FC = () => {
       setIsModalOpen(true);
   };
 
-  const submitGoal = (e: React.FormEvent) => {
+  const submitGoal = (e: FormEvent) => {
       e.preventDefault();
       if (!form.title || !form.targetValue) return;
       if (form.type === 'COUNT' && !form.linkedTag) {

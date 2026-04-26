@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { type FC, type FormEvent, type MouseEvent, useState, useMemo } from 'react';
 import { useStore } from '@/hooks/useStore';
 import { useConfirm } from '@/hooks/useConfirm';
 import { Client } from '@/types';
@@ -13,7 +13,7 @@ interface ClientDrawerProps {
   onSelect?: (client: Client) => void;
 }
 
-export const ClientDrawer: React.FC<ClientDrawerProps> = ({ isOpen, onClose, onSelect }) => {
+export const ClientDrawer: FC<ClientDrawerProps> = ({ isOpen, onClose, onSelect }) => {
   const { clients, addClient, updateClient, deleteClient, records } = useStore();
   const confirm = useConfirm();
   const [view, setView] = useState<'LIST' | 'FORM'>('LIST');
@@ -34,7 +34,7 @@ export const ClientDrawer: React.FC<ClientDrawerProps> = ({ isOpen, onClose, onS
      return stats;
   }, [records, currentMonth]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!editingClient.name) return;
     
@@ -52,7 +52,7 @@ export const ClientDrawer: React.FC<ClientDrawerProps> = ({ isOpen, onClose, onS
     setEditingClient({});
   };
 
-  const startEdit = (e: React.MouseEvent, client: Client) => {
+  const startEdit = (e: MouseEvent, client: Client) => {
     e.stopPropagation();
     setEditingClient(client);
     setView('FORM');

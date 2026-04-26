@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { type FC, type FormEvent, type MouseEvent, useState, useMemo } from 'react';
 import { useStore } from '@/hooks/useStore';
 import { useConfirm } from '@/hooks/useConfirm';
 import { Client } from '@/types';
@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { BentoTab } from '@/components/ui/BentoTab';
 import { EmptyState } from '@/components/ui/EmptyState';
 
-export const PartnersPage: React.FC = () => {
+export const PartnersPage: FC = () => {
   const { clients, addClient, updateClient, deleteClient, records } = useStore();
   const confirm = useConfirm();
   const [searchTerm, setSearchTerm] = useState('');
@@ -43,7 +43,7 @@ export const PartnersPage: React.FC = () => {
     return map;
   }, [records]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!editingClient.name) return;
     if (editingClient.id) {
@@ -60,7 +60,7 @@ export const PartnersPage: React.FC = () => {
     setEditingClient({});
   };
 
-  const handleArchive = (client: Client, e: React.MouseEvent) => {
+  const handleArchive = (client: Client, e: MouseEvent) => {
       e.stopPropagation();
       const newStatus = client.status === 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE';
       updateClient({ ...client, status: newStatus });
