@@ -21,9 +21,11 @@ export const updateSession = async (request: NextRequest) => {
 
   // Fast path: no Supabase auth cookie at all → we know the user is anonymous.
   // Skip the getUser() HTTPS round-trip (100–500ms) and redirect straight to /login.
+  // @supabase/ssr chunks the session cookie into `…-auth-token.<n>` when it exceeds
+  // ~3KB (common with Google OAuth's bulky session), so match both shapes.
   const hasAuthCookie = request.cookies
     .getAll()
-    .some(c => c.name.startsWith('sb-') && c.name.endsWith('-auth-token'));
+    .some(c => c.name.startsWith('sb-') && /-auth-token(\.\d+)?$/.test(c.name));
   if (!hasAuthCookie) {
     if (isPublicPath(pathname)) return NextResponse.next({ request });
     const url = request.nextUrl.clone();
