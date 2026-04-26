@@ -36,3 +36,9 @@ supabase/.temp
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright MCP session artifacts (snapshots, console logs, screenshots)
+.playwright-mcp/
+
+# Per-machine pnpm config (e.g. allowBuilds for native postinstalls)
+pnpm-workspace.yaml
