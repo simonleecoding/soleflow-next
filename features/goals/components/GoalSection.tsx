@@ -2,6 +2,8 @@
 
 import React, { useState, useMemo } from 'react';
 import { useStore } from '@/hooks/useStore';
+import { useConfirm } from '@/hooks/useConfirm';
+import { useToast } from '@/hooks/useToast';
 import { GoalCard, GoalType } from '@/types';
 import { Plus, Trash2, Crown, Target, TrendingUp, X, Calendar, Edit2, ChevronDown, ChevronUp, Flag, Archive, Repeat, Sparkles, Hash } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -12,6 +14,8 @@ export const GoalSection: React.FC = () => {
   // SOLID: Dependency Injection via useStore. 
   // The component doesn't know about storage implementation, only the interface exposed by the store.
   const { goalCards, records, addGoalCard, updateGoalCard, deleteGoalCard, setMainGoal, archiveGoal, availableTags } = useStore();
+  const confirm = useConfirm();
+  const { showToast } = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
@@ -96,7 +100,7 @@ export const GoalSection: React.FC = () => {
 
   const openCreateModal = () => {
       if (activeGoals.length >= 5) {
-          alert("您已有 5 個進行中的目標。請先完成或刪除舊目標，以保持專注。");
+          showToast('已有 5 個進行中的目標，先完成或封存舊的吧。', 'info');
           return;
       }
       handlePeriodChange('MONTH'); 
@@ -140,7 +144,7 @@ export const GoalSection: React.FC = () => {
       e.preventDefault();
       if (!form.title || !form.targetValue) return;
       if (form.type === 'COUNT' && !form.linkedTag) {
-          alert("設定次數目標時，請選擇一個要追蹤的標籤（例如：#成交）。");
+          showToast('次數目標需要選一個追蹤標籤（例如 #成交）。', 'info');
           return;
       }
       const payload = {
@@ -161,8 +165,16 @@ export const GoalSection: React.FC = () => {
       setIsModalOpen(false);
   };
 
-  const handleDeleteFromModal = () => {
-      if (editingGoalId && window.confirm("確定要刪除此目標嗎？")) {
+  const handleDeleteFromModal = async () => {
+      if (!editingGoalId) return;
+      const target = goalCards.find(g => g.id === editingGoalId);
+      const ok = await confirm({
+          title: '確定要刪除此目標？',
+          body: target ? `「${target.title}」會被收起，無法復原。` : undefined,
+          confirmLabel: '刪除',
+          danger: true,
+      });
+      if (ok) {
           deleteGoalCard(editingGoalId);
           setIsModalOpen(false);
           setSelectedGoalId(null);
@@ -529,7 +541,7 @@ export const GoalSection: React.FC = () => {
                                                <button onClick={() => { openEditModal(goal); setSelectedGoalId(null); }} className="flex-1 py-4 bg-white border border-stone-200 text-ink rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-stone-50 transition-colors">
                                                    <Edit2 size={16} /> 編輯目標
                                                </button>
-                                               <button onClick={() => { if(window.confirm('確定要刪除此目標？')) { deleteGoalCard(goal.id); setSelectedGoalId(null); } }} className="p-4 bg-rose-50 text-rose-500 rounded-xl font-bold hover:bg-rose-100 transition-colors">
+                                               <button onClick={async () => { if (await confirm({ title: '確定要刪除此目標？', body: `「${goal.title}」會被收起，無法復原。`, confirmLabel: '刪除', danger: true })) { deleteGoalCard(goal.id); setSelectedGoalId(null); } }} className="p-4 bg-rose-50 text-rose-500 rounded-xl font-bold hover:bg-rose-100 transition-colors">
                                                    <Trash2 size={18} />
                                                </button>
                                           </div>

@@ -5,12 +5,14 @@ import { useStore } from '@/hooks/useStore';
 import { Share2, Upload, Trash2, Settings as SettingsIcon, Tag, Plus, X as XIconComponent, Database, User, Camera, LogOut } from 'lucide-react';
 import { LegacyImport } from './LegacyImport';
 import { useToast } from '@/hooks/useToast';
+import { useConfirm } from '@/hooks/useConfirm';
 import { TagCategory } from '@/types';
 import { BentoTab } from '@/components/ui/BentoTab';
 
 export const Settings: React.FC = () => {
   const { availableTags, addTag, deleteTag, exportData, importData, resetData, loadDemoData, userProfile, updateUserProfile } = useStore();
   const { showToast } = useToast();
+  const confirm = useConfirm();
   
   // Tag State
   const [newTag, setNewTag] = useState('');
@@ -34,7 +36,7 @@ export const Settings: React.FC = () => {
       const file = e.target.files?.[0];
       if (file) {
           if (file.size > 1024 * 1024 * 2) {
-              alert("圖片大小請小於 2MB");
+              showToast('圖片請小於 2MB', 'info');
               return;
           }
           const reader = new FileReader();
@@ -46,10 +48,13 @@ export const Settings: React.FC = () => {
       }
   };
 
-  const handleRemoveAvatar = () => {
-      if(window.confirm("確定要移除大頭貼嗎？")) {
-          updateUserProfile({ avatar: undefined });
-      }
+  const handleRemoveAvatar = async () => {
+      const ok = await confirm({
+          title: '移除大頭貼？',
+          confirmLabel: '移除',
+          danger: true,
+      });
+      if (ok) updateUserProfile({ avatar: undefined });
   }
 
   const handleAddTag = (e: React.FormEvent) => {
@@ -69,9 +74,9 @@ export const Settings: React.FC = () => {
       reader.onload = async (ev) => {
         const text = ev.target?.result as string;
         if (await importData(text)) {
-          alert('資料還原成功！');
+          showToast('資料還原成功');
         } else {
-          alert('無效的備份檔案。');
+          showToast('無效的備份檔案', 'info');
         }
       };
       reader.readAsText(file);
@@ -79,7 +84,13 @@ export const Settings: React.FC = () => {
   };
 
   const handleReset = async () => {
-      if(!window.confirm("【警告】這將會清除「所有」資料，且無法復原。\n\n如果您只是想體驗，請不要點擊確認。\n您確定要重置為空白狀態嗎？")) return;
+      const ok = await confirm({
+          title: '清除所有資料？',
+          body: '這會把所有的記錄、目標、專案、客戶與標籤一次收起，且無法復原。\n如果只是想體驗，請選取消。',
+          confirmLabel: '我確定，全部清除',
+          danger: true,
+      });
+      if (!ok) return;
       try {
           await resetData();
       } catch (err) {
@@ -89,7 +100,12 @@ export const Settings: React.FC = () => {
   };
 
   const handleLoadDemo = async () => {
-      if(!window.confirm("這將會載入一組豐富的範例資料（客戶、記錄、目標），讓您體驗系統。\n\n注意：這會覆蓋目前的資料（若有）。確定嗎？")) return;
+      const ok = await confirm({
+          title: '載入範例資料？',
+          body: '會放入一組豐富的客戶、記錄與目標，方便你體驗系統。\n注意：會覆蓋目前的資料（若有）。',
+          confirmLabel: '載入範例',
+      });
+      if (!ok) return;
       try {
           await loadDemoData();
           showToast('範例資料已載入，來看看吧');

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '@/hooks/useStore';
 import { useToast } from '@/hooks/useToast';
+import { useConfirm } from '@/hooks/useConfirm';
 import { deriveCategory } from '@/lib/domain/record-helpers';
 import { Record, RecordType } from '@/types';
 import { ClientDrawer } from '@/features/clients/components/ClientDrawer';
@@ -71,6 +72,7 @@ interface ContentProps {
 const ModalContent: React.FC<ContentProps> = ({ onClose, initialRecord, initialType }) => {
   const { addRecord, updateRecord, deleteRecord, clients, projects, availableTags } = useStore();
   const { showToast } = useToast();
+  const confirm = useConfirm();
 
   const [recordForm, setRecordForm] = useState<Partial<Record>>(
     initialRecord ? { ...initialRecord } : makeEmptyForm(initialType),
@@ -122,7 +124,13 @@ const ModalContent: React.FC<ContentProps> = ({ onClose, initialRecord, initialT
 
   const handleDelete = async () => {
     if (!recordForm.id) return;
-    if (!window.confirm('移除這筆記錄？')) return;
+    const ok = await confirm({
+      title: '移除這筆記錄？',
+      body: '這個動作無法復原。',
+      confirmLabel: '刪除',
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await deleteRecord(recordForm.id);
       showToast('已收起', 'info');

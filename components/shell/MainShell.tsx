@@ -12,6 +12,7 @@ import type { AppState } from '@/types';
 import { StoreProvider } from '@/hooks/useStore';
 import { useDaypart } from '@/hooks/useDaypart';
 import { ToastProvider } from '@/hooks/useToast';
+import { ConfirmProvider } from '@/hooks/useConfirm';
 import { RecordModalProvider, useRecordModal } from '@/hooks/useRecordModal';
 import { RecordModal } from '@/features/records/components/RecordModal';
 import { formatDateEnShort } from '@/lib/domain/date';
@@ -172,9 +173,11 @@ interface MainShellProps {
 export const MainShell: React.FC<MainShellProps> = ({ children, initialState }) => (
   <StoreProvider initialState={initialState}>
     <ToastProvider>
-      <RecordModalProvider>
-        <Shell>{children}</Shell>
-      </RecordModalProvider>
+      <ConfirmProvider>
+        <RecordModalProvider>
+          <Shell>{children}</Shell>
+        </RecordModalProvider>
+      </ConfirmProvider>
     </ToastProvider>
   </StoreProvider>
 );
