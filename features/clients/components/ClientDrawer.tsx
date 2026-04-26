@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { useStore } from '@/hooks/useStore';
+import { useConfirm } from '@/hooks/useConfirm';
 import { Client } from '@/types';
 import { X, Plus, Edit2, Trash2, UserPlus } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -14,6 +15,7 @@ interface ClientDrawerProps {
 
 export const ClientDrawer: React.FC<ClientDrawerProps> = ({ isOpen, onClose, onSelect }) => {
   const { clients, addClient, updateClient, deleteClient, records } = useStore();
+  const confirm = useConfirm();
   const [view, setView] = useState<'LIST' | 'FORM'>('LIST');
   const [editingClient, setEditingClient] = useState<Partial<Client>>({});
   
@@ -118,7 +120,7 @@ export const ClientDrawer: React.FC<ClientDrawerProps> = ({ isOpen, onClose, onS
                                     </div>
                                     <div className="flex gap-2">
                                         <button onClick={(e) => startEdit(e, client)} className="p-1.5 text-stone-300 hover:text-primary z-10"><Edit2 size={14}/></button>
-                                        <button onClick={(e) => { e.stopPropagation(); if(window.confirm('確定要刪除此客戶嗎？')) deleteClient(client.id); }} className="p-1.5 text-stone-300 hover:text-rose-500 z-10"><Trash2 size={14}/></button>
+                                        <button onClick={async (e) => { e.stopPropagation(); if (await confirm({ title: '確定要刪除此客戶？', body: `${client.name} 的資料將會被收起。`, confirmLabel: '刪除', danger: true })) deleteClient(client.id); }} className="p-1.5 text-stone-300 hover:text-rose-500 z-10"><Trash2 size={14}/></button>
                                     </div>
                                 </div>
                                 

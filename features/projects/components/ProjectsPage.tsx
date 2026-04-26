@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { useStore } from '@/hooks/useStore';
+import { useConfirm } from '@/hooks/useConfirm';
 import { TrendingUp, Sparkles, Sprout, Plus, Calendar, ArrowRight, X, Trash2, Edit2, Archive, CheckCircle2, User, Briefcase } from 'lucide-react';
 import { Project, ProjectStatus } from '@/types';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -14,6 +15,7 @@ interface ProjectsPageProps {
 
 export const ProjectsPage: React.FC<ProjectsPageProps> = ({ initialProjectId }) => {
   const { records, projects, clients, addProject, updateProject, deleteProject } = useStore();
+  const confirm = useConfirm();
   const [activeTab, setActiveTab] = useState<'ACTIVE' | 'ARCHIVED'>('ACTIVE');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Partial<Project>>({});
@@ -71,9 +73,16 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ initialProjectId }) 
       setEditingProject({});
   };
 
-  const handleDelete = (id: string, e?: React.MouseEvent) => {
+  const handleDelete = async (id: string, e?: React.MouseEvent) => {
       if(e) e.stopPropagation();
-      if (window.confirm('確定要刪除此專案？')) {
+      const project = projects.find(p => p.id === id);
+      const ok = await confirm({
+          title: '確定要刪除此專案？',
+          body: project ? `「${project.name}」將會被收起，相關的歷史紀錄會保留。` : undefined,
+          confirmLabel: '刪除',
+          danger: true,
+      });
+      if (ok) {
           deleteProject(id);
           if (selectedProjectId === id) setSelectedProjectId(null);
       }

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { useStore } from '@/hooks/useStore';
+import { useConfirm } from '@/hooks/useConfirm';
 import { Client } from '@/types';
 import { Search, UserPlus, Edit2, Archive, X, TrendingUp, RefreshCcw, MessageSquare, Sprout, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -10,6 +11,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 
 export const PartnersPage: React.FC = () => {
   const { clients, addClient, updateClient, deleteClient, records } = useStore();
+  const confirm = useConfirm();
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'ACTIVE' | 'ARCHIVED'>('ACTIVE');
   
@@ -244,7 +246,7 @@ export const PartnersPage: React.FC = () => {
                                                <button onClick={() => { setIsFormOpen(true); setEditingClient(client); setSelectedClientId(null); }} className="flex-1 py-4 bg-white border border-stone-200 text-ink rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-stone-50 transition-colors"><Edit2 size={16} /> 編輯資料</button>
                                           </div>
                                           <div className="mt-6 text-center">
-                                              <button onClick={() => {if(window.confirm('確定要永久刪除此客戶資料？')) { deleteClient(client.id); setSelectedClientId(null); }}} className="text-xs text-rose-300 hover:text-rose-500 hover:underline">永久刪除資料</button>
+                                              <button onClick={async () => { if (await confirm({ title: '永久刪除此客戶資料？', body: `${client.name} 的資料將被收起。已紀錄的歷史交易仍會保留，但客戶名稱不再顯示。`, confirmLabel: '永久刪除', danger: true })) { deleteClient(client.id); setSelectedClientId(null); } }} className="text-xs text-rose-300 hover:text-rose-500 hover:underline">永久刪除資料</button>
                                           </div>
                                       </div>
                                   </div>
