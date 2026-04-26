@@ -4,11 +4,11 @@
 
 # SoleFlow
 
-Solopreneur companion app for tracking income, expenses, worktime, and journal entries. Built with **Next.js 15 + React 19 + Supabase**; data lives in Postgres with RLS, auth via magic-link email or Google OAuth.
+Solopreneur companion app for tracking income, expenses, worktime, and journal entries. Built with **Next.js 16 + React 19 + Supabase**; data lives in Postgres with RLS, auth via magic-link email or Google OAuth.
 
 ## Run locally
 
-**Prerequisites:** Node.js and [pnpm](https://pnpm.io) (>=10).
+**Prerequisites:** Node.js >=20.9 (Next.js 16 requirement) and [pnpm](https://pnpm.io) >=10.
 
 ```sh
 pnpm install
