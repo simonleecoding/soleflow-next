@@ -27,10 +27,18 @@ export const LoginCard: React.FC = () => {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next') ?? '/';
   const urlError = searchParams.get('error');
+  const errorReason = searchParams.get('reason');
 
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Status>(
-    urlError ? { kind: 'error', message: '登入連結失效了，請再試一次。' } : { kind: 'idle' },
+    urlError
+      ? {
+          kind: 'error',
+          message: errorReason
+            ? `登入失敗：${decodeURIComponent(errorReason)}`
+            : '登入連結失效了，請再試一次。',
+        }
+      : { kind: 'idle' },
   );
 
   const configured = isConfigured();
