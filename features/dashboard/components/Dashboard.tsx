@@ -24,11 +24,12 @@ export const Dashboard: FC = () => {
   const [expandedCard, setExpandedCard] = useState<'NONE' | 'MONTH_NET'>('NONE');
   const daypart = useDaypart();
 
-  // Date-dependent strings are computed on the client only, to avoid SSR/client
-  // divergence when the server's clock/timezone differs from the user's.
+  // Date-dependent values are computed on the client only, to avoid SSR/client
+  // divergence when the server's clock/timezone differs from the user's. Without
+  // this, React error #418 fires whenever the server-rendered text doesn't match.
   const [clientNow, setClientNow] = useState<Date | null>(null);
   useEffect(() => { setClientNow(new Date()); }, []);
-  const currentMonth = (clientNow ?? new Date()).toISOString().slice(0, 7);
+  const currentMonth = clientNow ? clientNow.toISOString().slice(0, 7) : '';
   const dateStr = clientNow ? formatDateZhTW(clientNow) : '';
 
   const { lead, sub: subGreeting } = GREETING_COPY[daypart];
@@ -61,12 +62,16 @@ export const Dashboard: FC = () => {
       return { current, percentage, daysLeft: daysLeft < 0 ? 0 : daysLeft };
   }, [mainGoal, records]);
 
-  // 2. Stats: Monthly Net
+  // 2. Stats: Monthly Net — empty currentMonth (pre-mount) returns zeros so SSR
+  // and first-client-render produce identical HTML.
   const monthStats = useMemo(() => {
+    if (!currentMonth) {
+      return { income: 0, expense: 0, net: 0, pieData: [] as Array<{ name: string; value: number }> };
+    }
     const monthRecords = records.filter(r => r.date.startsWith(currentMonth));
     const income = monthRecords.filter(r => r.type === 'INCOME').reduce((sum, r) => sum + r.amount, 0);
     const expense = monthRecords.filter(r => r.type === 'EXPENSE').reduce((sum, r) => sum + r.amount, 0);
-    
+
     const incomeByCat = new Map<string, number>();
     monthRecords.filter(r => r.type === 'INCOME').forEach(r => {
         const cat = r.category || '一般';
@@ -81,6 +86,7 @@ export const Dashboard: FC = () => {
 
   // 4. Top Projects
   const topProjects = useMemo(() => {
+      if (!currentMonth) return [];
       return projects.map(p => {
           const revenue = records
             .filter(r => r.date.startsWith(currentMonth) && r.type === 'INCOME' && r.projectId === p.id)

@@ -46,6 +46,9 @@ const Shell: FC<{ children: ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   const { openAdd, state: modalState, close: closeModal } = useRecordModal();
   const [scrolled, setScrolled] = useState(false);
+  // Today's date is rendered into HTML and would mismatch between SSR (server's TZ)
+  // and hydration (user's TZ) at midnight boundaries — defer to a client useEffect.
+  const [todayLabel, setTodayLabel] = useState('');
 
   useDaypart();
 
@@ -53,6 +56,10 @@ const Shell: FC<{ children: ReactNode }> = ({ children }) => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    setTodayLabel(formatDateEnShort(new Date()));
   }, []);
 
   const settingsActive = pathname.startsWith('/settings');
@@ -103,8 +110,8 @@ const Shell: FC<{ children: ReactNode }> = ({ children }) => {
             <Sparkles size={20} className="text-primary" />
             <h1 className="text-lg font-bold serif-font text-ink">{getPageTitle(pathname)}</h1>
           </div>
-          <div className="text-xs font-bold text-stone-400 bg-stone-100/50 px-2 py-1 rounded-lg">
-            {formatDateEnShort(new Date())}
+          <div className="text-xs font-bold text-stone-400 bg-stone-100/50 px-2 py-1 rounded-lg min-w-[3.5rem] text-center">
+            {todayLabel}
           </div>
         </div>
       </header>
