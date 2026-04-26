@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { type FC, type ReactNode, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -42,10 +42,13 @@ const getPageTitle = (pathname: string) => {
   return 'SoleFlow';
 };
 
-const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const Shell: FC<{ children: ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   const { openAdd, state: modalState, close: closeModal } = useRecordModal();
   const [scrolled, setScrolled] = useState(false);
+  // Today's date is rendered into HTML and would mismatch between SSR (server's TZ)
+  // and hydration (user's TZ) at midnight boundaries — defer to a client useEffect.
+  const [todayLabel, setTodayLabel] = useState('');
 
   useDaypart();
 
@@ -53,6 +56,10 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    setTodayLabel(formatDateEnShort(new Date()));
   }, []);
 
   const settingsActive = pathname.startsWith('/settings');
@@ -103,8 +110,8 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             <Sparkles size={20} className="text-primary" />
             <h1 className="text-lg font-bold serif-font text-ink">{getPageTitle(pathname)}</h1>
           </div>
-          <div className="text-xs font-bold text-stone-400 bg-stone-100/50 px-2 py-1 rounded-lg">
-            {formatDateEnShort(new Date())}
+          <div className="text-xs font-bold text-stone-400 bg-stone-100/50 px-2 py-1 rounded-lg min-w-[3.5rem] text-center">
+            {todayLabel}
           </div>
         </div>
       </header>
@@ -166,11 +173,11 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 interface MainShellProps {
-  children: React.ReactNode;
+  children: ReactNode;
   initialState: AppState | null;
 }
 
-export const MainShell: React.FC<MainShellProps> = ({ children, initialState }) => (
+export const MainShell: FC<MainShellProps> = ({ children, initialState }) => (
   <StoreProvider initialState={initialState}>
     <ToastProvider>
       <ConfirmProvider>

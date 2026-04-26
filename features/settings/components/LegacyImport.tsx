@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { type FC, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Database, Upload, X } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
@@ -37,7 +37,7 @@ const readLegacy = (): Detected | null => {
   }
 };
 
-export const LegacyImport: React.FC = () => {
+export const LegacyImport: FC = () => {
   const [detected, setDetected] = useState<Detected | null>(null);
   const [busy, setBusy] = useState(false);
   const { showToast } = useToast();

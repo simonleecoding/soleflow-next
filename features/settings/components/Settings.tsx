@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useEffect } from 'react';
+import { type ChangeEvent, type FC, type FormEvent, useRef, useState, useEffect } from 'react';
 import { useStore } from '@/hooks/useStore';
 import { Share2, Upload, Trash2, Settings as SettingsIcon, Tag, Plus, X as XIconComponent, Database, User, Camera, LogOut } from 'lucide-react';
 import { LegacyImport } from './LegacyImport';
@@ -9,7 +9,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { TagCategory } from '@/types';
 import { BentoTab } from '@/components/ui/BentoTab';
 
-export const Settings: React.FC = () => {
+export const Settings: FC = () => {
   const { availableTags, addTag, deleteTag, exportData, importData, resetData, loadDemoData, userProfile, updateUserProfile } = useStore();
   const { showToast } = useToast();
   const confirm = useConfirm();
@@ -32,7 +32,7 @@ export const Settings: React.FC = () => {
       }
   };
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) {
           if (file.size > 1024 * 1024 * 2) {
@@ -57,7 +57,7 @@ export const Settings: React.FC = () => {
       if (ok) updateUserProfile({ avatar: undefined });
   }
 
-  const handleAddTag = (e: React.FormEvent) => {
+  const handleAddTag = (e: FormEvent) => {
       e.preventDefault();
       if(newTag.trim()) {
           addTag(newTag.trim(), activeCategory);
@@ -67,7 +67,7 @@ export const Settings: React.FC = () => {
 
   // Import Logic
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImport = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();

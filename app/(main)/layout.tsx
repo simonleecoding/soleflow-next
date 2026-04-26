@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { MainShell } from '@/components/shell/MainShell';
 
 // IMPORTANT: this layout intentionally does NOT call `loadAppStateServer()` even
@@ -10,6 +11,6 @@ import { MainShell } from '@/components/shell/MainShell';
 // `useStore.tsx` (which calls `repository.loadData()` once on mount and keeps
 // the result for the whole session) handles initial load correctly and stays
 // free across navigation.
-export default function MainLayout({ children }: { children: React.ReactNode }) {
+export default function MainLayout({ children }: { children: ReactNode }) {
   return <MainShell initialState={null}>{children}</MainShell>;
 }
