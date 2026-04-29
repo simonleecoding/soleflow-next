@@ -8,6 +8,7 @@ import { Project, ProjectStatus } from '@/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BentoTab } from '@/components/ui/BentoTab';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Select } from '@/components/ui/Select';
 
 interface ProjectsPageProps {
   initialProjectId?: string; // New Prop for navigation
@@ -237,15 +238,30 @@ export const ProjectsPage: FC<ProjectsPageProps> = ({ initialProjectId }) => {
                        <div className="grid grid-cols-2 gap-4">
                            <div>
                                 <label className="block text-xs font-bold text-subtle uppercase tracking-widest mb-2">專案狀態</label>
-                                <select className="w-full p-4 bg-stone-50 rounded-2xl outline-none text-sm font-bold text-ink" value={editingProject.status || 'PLANNING'} onChange={e => setEditingProject({...editingProject, status: e.target.value as ProjectStatus})} >
-                                    <option value="PLANNING">籌備中</option><option value="ACTIVE">進行中</option><option value="PAUSED">暫停</option><option value="COMPLETED">已結案</option>
-                                </select>
+                                <Select<ProjectStatus>
+                                    value={(editingProject.status || 'PLANNING') as ProjectStatus}
+                                    onChange={v => setEditingProject({ ...editingProject, status: v })}
+                                    ariaLabel="專案狀態"
+                                    options={[
+                                        { value: 'PLANNING', label: '籌備中', hint: '尚未啟動' },
+                                        { value: 'ACTIVE', label: '進行中', hint: '正在執行' },
+                                        { value: 'PAUSED', label: '暫停', hint: '暫時擱置' },
+                                        { value: 'COMPLETED', label: '已結案', hint: '收尾完成' },
+                                    ]}
+                                />
                            </div>
                            <div>
                                 <label className="block text-xs font-bold text-subtle uppercase tracking-widest mb-2">關聯客戶</label>
-                                <select className="w-full p-4 bg-stone-50 rounded-2xl outline-none text-sm font-bold text-ink" value={editingProject.clientId || ''} onChange={e => setEditingProject({...editingProject, clientId: e.target.value})} >
-                                    <option value="">無關聯</option>{clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
+                                <Select<string>
+                                    value={editingProject.clientId || ''}
+                                    onChange={v => setEditingProject({ ...editingProject, clientId: v || undefined })}
+                                    placeholder="無關聯"
+                                    ariaLabel="關聯客戶"
+                                    options={[
+                                        { value: '', label: '無關聯', hint: '不綁定客戶' },
+                                        ...clients.map(c => ({ value: c.id, label: c.name })),
+                                    ]}
+                                />
                            </div>
                        </div>
                         <div>
