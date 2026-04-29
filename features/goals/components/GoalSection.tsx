@@ -592,7 +592,36 @@ export const GoalSection: FC = () => {
                            </div>
                        </div>
                        <div><label className="block text-xs font-bold text-subtle uppercase tracking-wider mb-1">目標名稱</label><input required placeholder={form.type === 'COUNT' ? "例如：新案成交 8 件" : "例如：本月營收 10 萬"} className="w-full p-4 bg-stone-50 rounded-2xl outline-none focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all font-serif" value={form.title} onChange={e => setForm({...form, title: e.target.value})} /></div>
-                       <div><label className="block text-xs font-bold text-subtle uppercase tracking-wider mb-1">目標數值</label><input required type="number" placeholder="0" className="w-full p-4 bg-stone-50 rounded-2xl outline-none focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all font-serif text-xl font-bold" value={form.targetValue} onChange={e => setForm({...form, targetValue: e.target.value})} /></div>
+                       <div>
+                           <label className="block text-xs font-bold text-subtle uppercase tracking-wider mb-1">目標數值</label>
+                           {form.type === 'COUNT' ? (
+                               <input
+                                   required
+                                   type="number"
+                                   inputMode="numeric"
+                                   placeholder="0"
+                                   className="w-full p-4 bg-stone-50 rounded-2xl outline-none focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all font-serif text-xl font-bold"
+                                   value={form.targetValue}
+                                   onChange={e => setForm({ ...form, targetValue: e.target.value })}
+                               />
+                           ) : (
+                               <div className="w-full flex items-center bg-stone-50 rounded-2xl px-4 py-3 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/10 transition-all">
+                                   <span className="text-xl text-stone-300 mr-2 font-serif">$</span>
+                                   <input
+                                       required
+                                       type="text"
+                                       inputMode="numeric"
+                                       placeholder="0"
+                                       className="flex-1 bg-transparent outline-none font-serif text-xl font-bold text-ink"
+                                       value={form.targetValue ? Number(form.targetValue).toLocaleString() : ''}
+                                       onChange={e => {
+                                           const val = e.target.value.replace(/,/g, '');
+                                           if (val === '' || !isNaN(Number(val))) setForm({ ...form, targetValue: val });
+                                       }}
+                                   />
+                               </div>
+                           )}
+                       </div>
                        {form.type === 'COUNT' && (
                             <div>
                                <label className="block text-xs font-bold text-subtle uppercase tracking-wider mb-2">選擇追蹤標籤 <span className="text-rose-400">*必填</span></label>
