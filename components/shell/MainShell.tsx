@@ -3,7 +3,7 @@
 import { type FC, type ReactNode, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Briefcase, Footprints, LayoutGrid, LineChart, Plus, Settings as SettingsIcon,
   Sparkles, Target, Users,
@@ -118,18 +118,15 @@ const Shell: FC<{ children: ReactNode }> = ({ children }) => {
 
       <main className="flex-1 relative bg-paper min-h-screen md:h-screen md:overflow-y-auto overflow-x-hidden pt-16 md:pt-0">
         <div className="p-5 md:p-12 max-w-6xl mx-auto pb-24 md:pb-12">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="w-full"
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="w-full"
+          >
+            {children}
+          </motion.div>
         </div>
       </main>
 
