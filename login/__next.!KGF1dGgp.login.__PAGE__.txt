@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:"$Sreact.suspense"
+3:I[17859,["/soleflow-next/_next/static/chunks/0--gly6c6~6o9.js","/soleflow-next/_next/static/chunks/0y1v-jx2-88os.js","/soleflow-next/_next/static/chunks/08zmjunc77ork.js","/soleflow-next/_next/static/chunks/0_bmjuquot170.js"],"LoginCard"]
+4:I[62711,["/soleflow-next/_next/static/chunks/0--gly6c6~6o9.js","/soleflow-next/_next/static/chunks/0y1v-jx2-88os.js"],"OutletBoundary"]
+0:{"rsc":["$","$1","c",{"children":[["$","main",null,{"className":"min-h-screen flex items-center justify-center p-6","children":["$","$2",null,{"fallback":null,"children":["$","$L3",null,{}]}]}],[["$","script","script-0",{"src":"/soleflow-next/_next/static/chunks/08zmjunc77ork.js","async":true}],["$","script","script-1",{"src":"/soleflow-next/_next/static/chunks/0_bmjuquot170.js","async":true}]],["$","$L4",null,{"children":["$","$2",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"A3DqhuLAXB3Rd9NdBXc8L"}
+5:null

@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[93454,["/soleflow-next/_next/static/chunks/0--gly6c6~6o9.js","/soleflow-next/_next/static/chunks/0y1v-jx2-88os.js","/soleflow-next/_next/static/chunks/0lxvj9_zq6dx4.js","/soleflow-next/_next/static/chunks/140nvjcs7ttyv.js","/soleflow-next/_next/static/chunks/0a60_3afw.dnt.js"],"Settings"]
+3:I[62711,["/soleflow-next/_next/static/chunks/0--gly6c6~6o9.js","/soleflow-next/_next/static/chunks/0y1v-jx2-88os.js"],"OutletBoundary"]
+4:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{}],[["$","script","script-0",{"src":"/soleflow-next/_next/static/chunks/0a60_3afw.dnt.js","async":true}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"A3DqhuLAXB3Rd9NdBXc8L"}
+5:null
