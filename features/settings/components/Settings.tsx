@@ -1,6 +1,7 @@
 'use client';
 
 import { type ChangeEvent, type FC, type FormEvent, useRef, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useStore } from '@/hooks/useStore';
 import { Share2, Upload, Trash2, Settings as SettingsIcon, Tag, Plus, X as XIconComponent, Database, User, Camera, LogOut } from 'lucide-react';
 import { LegacyImport } from './LegacyImport';
@@ -8,11 +9,20 @@ import { useToast } from '@/hooks/useToast';
 import { useConfirm } from '@/hooks/useConfirm';
 import { TagCategory } from '@/types';
 import { BentoTab } from '@/components/ui/BentoTab';
+import { IS_STATIC_DEMO } from '@/lib/static-demo';
 
 export const Settings: FC = () => {
   const { availableTags, addTag, deleteTag, exportData, importData, resetData, loadDemoData, userProfile, updateUserProfile } = useStore();
   const { showToast } = useToast();
   const confirm = useConfirm();
+  const router = useRouter();
+
+  // The static demo has no /auth/signout handler — walk to the login screen instead.
+  const handleSignOut = (e: FormEvent) => {
+      if (!IS_STATIC_DEMO) return;
+      e.preventDefault();
+      router.push('/login');
+  };
   
   // Tag State
   const [newTag, setNewTag] = useState('');
@@ -254,7 +264,7 @@ export const Settings: FC = () => {
                  <div className="space-y-4">
                     <p className="text-xs text-subtle font-bold uppercase tracking-wider">帳號</p>
 
-                    <form action="/auth/signout" method="post">
+                    <form action="/auth/signout" method="post" onSubmit={handleSignOut}>
                         <button
                             type="submit"
                             className="w-full py-4 border border-stone-200 rounded-2xl text-stone-500 font-bold hover:bg-stone-50 hover:text-ink transition-colors flex items-center justify-center gap-2"

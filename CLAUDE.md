@@ -10,6 +10,8 @@ Package manager is **pnpm** (pinned via `packageManager` in `package.json`). Don
 - `pnpm build` — production build
 - `pnpm start` — serve the built bundle
 - `pnpm typecheck` — `tsc --noEmit`
+- `pnpm build:pages` — static UI demo export into `out/` (see "Static demo")
+- `pnpm pages:publish` — build the demo and force-push it to the `gh-pages` branch
 - `pnpm db:push` — apply `supabase/migrations/*` to the linked project
 - `pnpm db:reset` — reset the linked database and re-apply migrations (destructive)
 - `pnpm db:types` — regenerate `lib/supabase/database.types.ts` from the linked project
@@ -126,6 +128,16 @@ When changing the schema: add a new migration under `supabase/migrations/`, don'
 ### Toasts
 
 `hooks/useToast.tsx` provides `ToastProvider` + `useToast()`; `ToastProvider` is mounted once inside `MainShell`. `showToast(text, variant?)` renders a single top-center pill styled with `.card-warm` + `border-primary/15`; a new call replaces any in-flight toast. Use the warm voice ("已記下", "已收起") rather than generic success/error language.
+
+### Static demo (GitHub Pages)
+
+`pnpm build:pages` sets `NEXT_PUBLIC_STATIC_DEMO=1`, which switches `next.config.ts` to `output: 'export'` under the `/soleflow-next` base path. It is a UI/UX showcase with no server, so the build must contain no proxy, route handler, or server action:
+
+- `pageExtensions: ['tsx']` drops `proxy.ts` and the `route.ts` handlers. Keep pages/layouts as `.tsx` and server-only route conventions as `.ts`.
+- `turbopack.resolveExtensions` resolves `*.static.ts(x)` ahead of the regular file. A client-reachable module that imports a server action needs a `.static` sibling (today: `lib/repository/index.static.ts`, `features/settings/components/LegacyImport.static.tsx`) or the export fails with "Server Actions are not supported with static export".
+- `lib/static-demo.ts` exports `IS_STATIC_DEMO` for the few runtime differences (login walks straight in, sign-out goes to `/login`) and `projectHref()` — the export can't serve `/projects/<id>`, so the demo deep-links with `/projects?id=`.
+
+The normal build must stay unaffected: after touching any of this, run both `pnpm build` and `pnpm build:pages`.
 
 ### TypeScript
 

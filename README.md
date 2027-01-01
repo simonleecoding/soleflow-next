@@ -25,6 +25,8 @@ Without Supabase keys the app boots against a local `localStorage` fallback — 
 | `pnpm dev` | Next.js dev server on :3000 |
 | `pnpm build` | Production build |
 | `pnpm start` | Serve the built bundle |
+| `pnpm build:pages` | Static UI demo build into `out/` (see below) |
+| `pnpm pages:publish` | Build the demo and push it to the `gh-pages` branch |
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm db:push` | Apply `supabase/migrations/*` to the linked project |
 | `pnpm db:reset` | Reset + re-apply (destructive) |
@@ -59,5 +61,15 @@ Push the repo and import it in Vercel. Set these env vars in *Project Settings �
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
 Preview deployments work on `*.vercel.app` domains — make sure those match the Supabase redirect allowlist from step 6 above. No `vercel.json` is required; Next.js is detected automatically.
+
+## Static UI demo (GitHub Pages)
+
+A backend-free build for reviewing the UI/UX lives at <https://simonleecoding.github.io/soleflow-next/>. It is a Next.js static export: no auth, no Supabase, no server. Every visitor gets seeded demo data kept in their own browser's `localStorage`.
+
+```sh
+pnpm pages:publish   # build into out/ and force-push it to the gh-pages branch
+```
+
+GitHub Pages serves the `gh-pages` branch (*Settings → Pages*). The demo is not rebuilt automatically — re-run the command to refresh it.
 
 If you're migrating a browser with pre-Supabase data (`localStorage['soleflow_data_v2']`), open `/settings` — a one-time import card appears.

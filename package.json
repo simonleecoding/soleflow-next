@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "next dev --turbopack -p 3000",
     "build": "next build",
+    "build:pages": "NEXT_PUBLIC_STATIC_DEMO=1 PAGES_BASE_PATH=/soleflow-next next build",
+    "pages:publish": "scripts/publish-pages.sh",
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "db:push": "supabase db push",

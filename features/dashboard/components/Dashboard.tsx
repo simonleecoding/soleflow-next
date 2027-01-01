@@ -9,6 +9,7 @@ import { Tooltip as RechartsTooltip, Cell, PieChart, Pie } from 'recharts';
 import { Target, Minimize2, Maximize2, Crown, Award, Zap, Sprout, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDateZhTW } from '@/lib/domain/date';
+import { projectHref } from '@/lib/static-demo';
 import { ChartReady } from '@/components/ui/ChartReady';
 
 const GREETING_COPY = {
@@ -271,7 +272,7 @@ export const Dashboard: FC = () => {
                     topProjects.map((p, i) => (
                         <div 
                             key={p.id} 
-                            onClick={() => router.push(`/projects/${p.id}`)}
+                            onClick={() => router.push(projectHref(p.id))}
                             className="flex items-center justify-between group p-3 hover:bg-stone-50 rounded-2xl transition-colors border border-transparent hover:border-stone-100 cursor-pointer"
                         >
                             <div className="flex items-center gap-4">
