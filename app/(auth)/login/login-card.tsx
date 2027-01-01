@@ -1,9 +1,10 @@
 'use client';
 
 import { type FC, type FormEvent, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Sparkles, Mail, ArrowRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/browser';
+import { IS_STATIC_DEMO } from '@/lib/static-demo';
 
 const isConfigured = () =>
   Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -24,6 +25,7 @@ const GoogleMark: FC = () => (
 );
 
 export const LoginCard: FC = () => {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next') ?? '/';
   const urlError = searchParams.get('error');
@@ -42,12 +44,15 @@ export const LoginCard: FC = () => {
   );
 
   const configured = isConfigured();
+  // The static demo has no auth backend, but the screen should still be explorable.
+  const enabled = configured || IS_STATIC_DEMO;
   const supabase = useMemo(() => (configured ? createClient() : null), [configured]);
   const redirectTo = typeof window !== 'undefined'
     ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
     : undefined;
 
   const handleGoogle = async () => {
+    if (IS_STATIC_DEMO) return router.push('/');
     if (!supabase) return;
     setStatus({ kind: 'submitting' });
     const { error } = await supabase.auth.signInWithOAuth({
@@ -59,6 +64,10 @@ export const LoginCard: FC = () => {
 
   const handleEmail = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (IS_STATIC_DEMO) {
+      if (email.trim()) setStatus({ kind: 'sent' });
+      return;
+    }
     if (!supabase || !email.trim()) return;
     setStatus({ kind: 'submitting' });
     const { error } = await supabase.auth.signInWithOtp({
@@ -82,7 +91,13 @@ export const LoginCard: FC = () => {
         一杯咖啡的時間，從容地打開今天的帳本與心情。
       </p>
 
-      {!configured && (
+      {IS_STATIC_DEMO && (
+        <div className="mb-6 rounded-2xl border border-accent/30 bg-accent/5 px-5 py-4 text-sm text-ink leading-relaxed">
+          這是靜態展示版，不會真的登入或寄信。點「用 Google 繼續」就能直接走進範例資料。
+        </div>
+      )}
+
+      {!enabled && (
         <div className="mb-6 rounded-2xl border border-accent/30 bg-accent/5 px-5 py-4 text-sm text-ink leading-relaxed">
           Supabase 尚未連上。請先設定 <span className="font-bold">.env.local</span> 裡的
           <span className="font-bold"> NEXT_PUBLIC_SUPABASE_URL</span> 與
@@ -93,7 +108,7 @@ export const LoginCard: FC = () => {
       <button
         type="button"
         onClick={handleGoogle}
-        disabled={submitting || !configured}
+        disabled={submitting || !enabled}
         className="w-full flex items-center justify-center gap-3 px-5 py-3.5 rounded-2xl bg-white border border-stone-200 text-ink font-bold tracking-wide hover:bg-stone-50 hover:shadow-sm transition-all disabled:opacity-60"
       >
         <GoogleMark />
@@ -125,13 +140,13 @@ export const LoginCard: FC = () => {
                 onChange={e => setEmail(e.target.value)}
                 placeholder="you@yourdomain.com"
                 className="flex-1 bg-transparent text-ink placeholder:text-stone-300 focus:outline-none"
-                disabled={submitting || !configured}
+                disabled={submitting || !enabled}
               />
             </div>
           </label>
           <button
             type="submit"
-            disabled={submitting || !email.trim() || !configured}
+            disabled={submitting || !email.trim() || !enabled}
             className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-ink text-white font-bold tracking-wide hover:bg-ink/90 transition-all disabled:opacity-50"
           >
             {submitting ? '寄送中…' : (<>寄送登入連結 <ArrowRight size={16} /></>)}

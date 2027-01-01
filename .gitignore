@@ -42,3 +42,6 @@ supabase/.temp
 
 # Per-machine pnpm config (e.g. allowBuilds for native postinstalls)
 pnpm-workspace.yaml
+
+# Static GitHub Pages export (`pnpm build:pages`)
+/out

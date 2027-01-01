@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { BentoTab } from '@/components/ui/BentoTab';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Select';
+import { IS_STATIC_DEMO } from '@/lib/static-demo';
 
 interface ProjectsPageProps {
   initialProjectId?: string; // New Prop for navigation
@@ -24,7 +25,10 @@ export const ProjectsPage: FC<ProjectsPageProps> = ({ initialProjectId }) => {
 
   // Handle Initial Project from Navigation
   useEffect(() => {
-      if (initialProjectId) setSelectedProjectId(initialProjectId);
+      // The static demo can't route to /projects/<id>, so it passes the id as ?id= instead.
+      const id = initialProjectId
+          ?? (IS_STATIC_DEMO ? new URLSearchParams(window.location.search).get('id') : null);
+      if (id) setSelectedProjectId(id);
   }, [initialProjectId]);
 
   const displayedProjects = useMemo(() => {
